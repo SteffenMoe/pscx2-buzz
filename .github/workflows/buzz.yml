@@ -1,0 +1,14 @@
+name: Buzz Windows
+on:
+  push:
+    branches: [buzz]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bygg:
+    uses: ./.github/workflows/windows_build_qt.yml
+    with:
+      jobName: "Buzz AVX2"
+      artifactPrefixName: "PCSX2-2.8.2-buzz"
+      configuration: Release AVX2
