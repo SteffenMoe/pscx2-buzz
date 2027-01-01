@@ -136,7 +136,7 @@ namespace usb_pad
 	{
 		// Windows HID expects a leading report ID (zero for this unnumbered report).
 		const std::array<u8, 8> report = {0, 0, lights[0], lights[1], lights[2], lights[3], 0, 0};
-		return SDL_hid_write(device, report.data(), report.size()) == static_cast<int>(report.size());
+		return SDL_hid_write(device, report.data(), report.size()) > 0;
 	}
 
 	void BuzzState::SetLights(const std::array<u8, 4>& lights)
@@ -164,7 +164,7 @@ namespace usb_pad
 
 			// The button mappings do not identify a physical set for output.
 			// With multiple matching sets connected, leave their lights alone.
-			SDL_hid_device_info* devices = SDL_hid_enumerate(0x054c, 0x0002);
+			SDL_hid_device_info* devices = SDL_hid_enumerate(0x054c, 0x0002); if (!devices) devices = SDL_hid_enumerate(0x054c, 0x1000);
 			if (devices && !devices->next)
 				light_device = SDL_hid_open_path(devices->path);
 			SDL_hid_free_enumeration(devices);
@@ -447,7 +447,7 @@ namespace usb_pad
 #ifdef _WIN32
 		static constexpr const SettingInfo settings[] = {
 			{SettingInfo::Type::Boolean, "PhysicalLights", TRANSLATE_NOOP("USB", "Physical Buzz Lights"),
-				TRANSLATE_NOOP("USB", "Sends the game's light commands to one Sony Buzz set (USB 054C:0002)."), "false"},
+				TRANSLATE_NOOP("USB", "Sends the game's light commands to one Sony Buzz set (USB 054C:0002 or 054C:1000)."), "false"},
 		};
 		return settings;
 #else
